@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TELEPATHY</title>
+  <style>
+    :root{
+      --panel:#f2f2f2;
+      --text:#f7f7f7;
+      --ink:#111;
+      --accent:#b9d699;
+      --border:rgba(0,0,0,.68);
+      --line:rgba(255,255,255,.88);
+      --arrow:#b7cd9e;
+      --shadow:rgba(0,0,0,.22);
+      --glass:rgba(34, 45, 63, .64);
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      min-height:100%;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background:#1f2937;
+    }
+
+    body{
+      min-height:100vh;
+      overflow-x:hidden;
+      position:relative;
+      isolation:isolate;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:
+        linear-gradient(rgba(28,38,54,.60), rgba(28,38,54,.60)),
+        url("telepathy-background.jpg") center center / cover no-repeat;
+      z-index:-2;
+    }
+
+    body::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:linear-gradient(to bottom, rgba(26,34,48,.18), rgba(17,24,39,.46));
+      z-index:-1;
+      pointer-events:none;
+    }
+
+    button{
+      font:inherit;
+      cursor:pointer;
+      transition:transform .15s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
+    }
+
+    button:hover{
+      transform:translateY(-1px);
+      box-shadow:0 10px 18px rgba(0,0,0,.16);
+    }
+
+    button:active{
+      transform:translateY(0);
+      box-shadow:none;
+    }
+
+    .page{
+      min-height:100vh;
+      width:100%;
+      padding:44px 52px 52px;
+      position:relative;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:24px;
+    }
+
+    .left-top{
+      display:flex;
+      align-items:flex-start;
+      gap:34px;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      background:linear-gradient(to bottom, rgba(0,0,0,.10), rgba(0,0,0,.03));
+      padding:8px 10px 8px 0;
+      border-radius:12px;
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:clamp(3rem,5vw,5rem);
+      line-height:.95;
+      font-weight:800;
+      letter-spacing:1px;
+      text-shadow:0 4px 20px rgba(0,0,0,.28);
+    }
+
+    .brand p{
+      margin:10px 0 0 8px;
+      font-size:clamp(1rem,1.9vw,1.15rem);
+      text-shadow:0 3px 14px rgba(0,0,0,.28);
+    }
+
+    .music-wrap{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      user-select:none;
+      background:rgba(0,0,0,.10);
+      border-radius:16px;
+      padding:0 12px 0 0;
+      backdrop-filter:blur(1px);
+    }
+
+    .music-btn{
+      width:84px;
+      height:84px;
+      border-radius:50%;
+      border:1.8px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      display:grid;
+      place-items:center;
+      font-size:3.3rem;
+      line-height:1;
+      padding:0;
+      backdrop-filter:blur(2px);
+    }
+
+    .music-label{
+      font-size:1rem;
+      white-space:nowrap;
+      text-shadow:0 2px 10px rgba(0,0,0,.30);
+    }
+
+    .notify{
+      width:min(100%,266px);
+      background:rgba(242,242,242,.96);
+      color:var(--ink);
+      border:1.5px solid var(--border);
+      border-radius:22px;
+      padding:20px 18px 14px;
+      box-shadow:0 10px 24px var(--shadow);
+      opacity:0;
+      transform:translateY(-14px);
+      transition:opacity .38s ease, transform .38s ease;
+      pointer-events:none;
+    }
+
+    .notify.show{
+      opacity:1;
+      transform:translateY(0);
+      pointer-events:auto;
+    }
+
+    .notify-content{
+      display:grid;
+      grid-template-columns:48px 1fr;
+      gap:14px;
+      align-items:center;
+    }
+
+    .user-icon{
+      width:46px;
+      height:46px;
+      display:block;
+    }
+
+    .notify-text{
+      font-size:1rem;
+      line-height:1.35;
+      min-height:52px;
+    }
+
+    .notify-actions{
+      display:flex;
+      justify-content:flex-end;
+      margin-top:4px;
+    }
+
+    .accept-btn{
+      background:var(--accent);
+      color:#111;
+      border:1.5px solid var(--border);
+      border-radius:0;
+      min-height:34px;
+      padding:4px 14px;
+    }
+
+    .accept-btn:disabled{
+      background:#d7e7c2;
+      color:#111;
+      box-shadow:none;
+      transform:none;
+    }
+
+    .main-action-wrap{
+      position:absolute;
+      left:50%;
+      bottom:18vh;
+      transform:translateX(-50%);
+      width:min(78vw, 892px);
+    }
+
+    .main-action{
+      width:100%;
+      min-height:78px;
+      padding:24px 28px;
+      border-radius:17px;
+      border:1.5px solid var(--border);
+      background:rgba(242,242,242,.96);
+      color:#111;
+      font-size:clamp(1.1rem,2vw,1.35rem);
+      box-shadow:0 10px 24px var(--shadow);
+      backdrop-filter:blur(2px);
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:22px;
+      transform:translateX(-50%) translateY(120px);
+      opacity:0;
+      background:rgba(255,255,255,.96);
+      color:#111;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.14);
+      padding:12px 18px;
+      box-shadow:0 10px 24px rgba(0,0,0,.18);
+      transition:.28s ease;
+      z-index:150;
+      text-align:center;
+      max-width:min(92vw, 560px);
+    }
+
+    .toast.show{
+      transform:translateX(-50%) translateY(0);
+      opacity:1;
+    }
+
+    .overlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      background:rgba(8,12,18,.22);
+      z-index:100;
+      padding:20px;
+      backdrop-filter:blur(1px);
+    }
+
+    .overlay.open{
+      display:block;
+    }
+
+    .popup{
+      position:relative;
+      width:min(1180px, 100%);
+      min-height:calc(100vh - 40px);
+      margin:0 auto;
+      background:linear-gradient(var(--glass), var(--glass)), url("telepathy-background.jpg") center center / cover no-repeat;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:26px;
+      box-shadow:0 28px 70px rgba(0,0,0,.28);
+      padding:26px 36px 40px;
+      overflow:auto;
+    }
+
+    .popup::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(to bottom, rgba(22,30,43,.28), rgba(17,24,39,.42));
+      border-radius:26px;
+      pointer-events:none;
+    }
+
+    .popup > *{
+      position:relative;
+      z-index:1;
+    }
+
+    .close-btn{
+      position:absolute;
+      right:14px;
+      top:10px;
+      width:42px;
+      height:42px;
+      border-radius:50%;
+      border:1.8px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      font-size:1.55rem;
+      line-height:1;
+      display:grid;
+      place-items:center;
+      z-index:2;
+    }
+
+    .popup-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:20px;
+      padding-right:66px;
+      margin-bottom:12px;
+    }
+
+    .connecting-title{
+      margin:0;
+      font-size:clamp(2.3rem,4.7vw,3.35rem);
+      font-weight:400;
+      text-shadow:0 4px 18px rgba(0,0,0,.34);
+    }
+
+    .dreamer-wrap{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      margin:8px auto 42px;
+      width:100%;
+    }
+
+    .dreamer-card{
+      background:#efefef;
+      width:min(100%, 292px);
+      padding:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      box-shadow:0 10px 24px rgba(0,0,0,.12);
+    }
+
+    .dreamer-img{
+      display:block;
+      width:100%;
+      max-width:292px;
+      height:auto;
+    }
+
+    .steps-wrap{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:0 8px 14px;
+    }
+
+    .steps-row{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+      width:100%;
+      max-width:1080px;
+    }
+
+    .step-btn{
+      min-width:140px;
+      max-width:140px;
+      min-height:78px;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1.5px solid rgba(0,0,0,.2);
+      background:rgba(242,242,242,.96);
+      color:#111;
+      font-size:1rem;
+      line-height:1.15;
+      text-align:center;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 8px 18px rgba(0,0,0,.12);
+    }
+
+    .step-btn.done{
+      background:#e8f0de;
+    }
+
+    .arrow{
+      width:34px;
+      height:34px;
+      position:relative;
+      flex:0 0 34px;
+    }
+
+    .arrow::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top:50%;
+      transform:translateY(-50%);
+      width:18px;
+      height:12px;
+      background:var(--arrow);
+    }
+
+    .arrow::after{
+      content:"";
+      position:absolute;
+      right:0;
+      top:50%;
+      transform:translateY(-50%);
+      border-top:17px solid transparent;
+      border-bottom:17px solid transparent;
+      border-left:16px solid var(--arrow);
+    }
+
+    @media (max-width: 1024px){
+      .page{padding:34px 28px 34px}
+      .main-action-wrap{width:min(90vw, 900px)}
+      .popup{padding:22px 24px 30px}
+      .dreamer-card{width:min(100%, 280px)}
+      .step-btn{min-width:132px;max-width:132px}
+    }
+
+    @media (max-width: 768px){
+      .page{
+        padding:24px 16px 28px;
+        display:flex;
+        flex-direction:column;
+      }
+
+      .topbar{
+        flex-direction:column;
+        align-items:stretch;
+        gap:18px;
+      }
+
+      .left-top{
+        gap:14px;
+        flex-direction:column;
+        align-items:flex-start;
+      }
+
+      .music-wrap{
+        align-self:flex-start;
+      }
+
+      .notify{
+        width:100%;
+        max-width:none;
+      }
+
+      .main-action-wrap{
+        position:static;
+        transform:none;
+        width:100%;
+        margin-top:auto;
+        padding-top:36px;
+      }
+
+      .main-action{
+        min-height:72px;
+        font-size:1.08rem;
+      }
+
+      .overlay{
+        padding:0;
+      }
+
+      .popup{
+        width:100%;
+        min-height:100vh;
+        border-radius:0;
+        border:none;
+        padding:18px 14px 28px;
+      }
+
+      .popup::before{
+        border-radius:0;
+      }
+
+      .close-btn{
+        right:10px;
+        top:10px;
+        width:40px;
+        height:40px;
+      }
+
+      .popup-top{
+        padding-right:0;
+        flex-direction:column;
+        gap:18px;
+        margin-bottom:10px;
+      }
+
+      .connecting-title{
+        font-size:clamp(2rem,8vw,2.6rem);
+      }
+
+      .dreamer-wrap{
+        margin:8px auto 28px;
+      }
+
+      .dreamer-card{
+        width:min(100%, 300px);
+      }
+
+      .steps-wrap{
+        padding:0 0 8px;
+      }
+
+      .steps-row{
+        flex-direction:column;
+        gap:12px;
+      }
+
+      .arrow{
+        transform:rotate(90deg);
+      }
+
+      .step-btn{
+        width:min(88vw, 270px);
+        max-width:min(88vw, 270px);
+        min-width:min(88vw, 270px);
+        min-height:68px;
+        font-size:1rem;
+      }
+    }
+
+    @media (max-width: 420px){
+      .brand h1{
+        font-size:2.65rem;
+      }
+
+      .music-btn{
+        width:72px;
+        height:72px;
+        font-size:2.8rem;
+      }
+
+      .music-label{
+        font-size:.95rem;
+      }
+
+      .connecting-title{
+        font-size:1.95rem;
+      }
+
+      .dreamer-card{
+        width:min(100%, 260px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <div class="left-top">
+        <div class="brand">
+          <h1>TELEPATHY</h1>
+          <p>Connecting Dreams</p>
+        </div>
+
+        <div class="music-wrap">
+          <button class="music-btn" id="musicBtnHome" type="button" aria-label="Play or pause music">♪</button>
+          <div class="music-label">Play/Pause</div>
+        </div>
+      </div>
+
+      <section class="notify" id="notifyCard">
+        <div class="notify-content">
+          <svg class="user-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="20" r="14" fill="#000"></circle>
+            <path d="M8 57c0-13 11-22 24-22s24 9 24 22" fill="#000"></path>
+          </svg>
+          <div class="notify-text" id="notifyText">SJ has sent you a tele request</div>
+        </div>
+        <div class="notify-actions">
+          <button class="accept-btn" id="acceptBtn" type="button">Accept</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="main-action-wrap">
+      <button class="main-action" id="openPopupBtn" type="button">Send SJ a Tele message</button>
+    </div>
+  </main>
+
+  <div class="overlay" id="popupOverlay" aria-hidden="true">
+    <section class="popup" role="dialog" aria-modal="true" aria-label="Telepathy process popup">
+      <button class="close-btn" id="closePopupBtn" type="button" aria-label="Close popup">×</button>
+
+      <div class="popup-top">
+        <h2 class="connecting-title">Connecting....</h2>
+
+        <div class="music-wrap">
+          <button class="music-btn" id="musicBtnPopup" type="button" aria-label="Play or pause music">♪</button>
+          <div class="music-label">Play/Pause</div>
+        </div>
+      </div>
+
+      <div class="dreamer-wrap">
+        <div class="dreamer-card">
+          <img class="dreamer-img" src="telepathy-dreamer.png" alt="Sleeping dream illustration">
+        </div>
+      </div>
+
+      <div class="steps-wrap">
+        <div class="steps-row">
+          <button class="step-btn" type="button" data-step="0">Take a Deep<br>Breath</button>
+          <div class="arrow" aria-hidden="true"></div>
+          <button class="step-btn" type="button" data-step="1">Close your<br>Eyes</button>
+          <div class="arrow" aria-hidden="true"></div>
+          <button class="step-btn" type="button" data-step="2">Imagine my<br>face</button>
+          <div class="arrow" aria-hidden="true"></div>
+          <button class="step-btn" type="button" data-step="3">Try to connect<br>with my soul</button>
+          <div class="arrow" aria-hidden="true"></div>
+          <button class="step-btn" type="button" id="finalStepBtn">Message<br>Sent</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <audio id="telepathyAudio" src="telepathy-theme.mp3" preload="auto" autoplay loop playsinline></audio>
+
+  <script>
+    const audio = document.getElementById('telepathyAudio');
+    const toast = document.getElementById('toast');
+    const notifyCard = document.getElementById('notifyCard');
+    const notifyText = document.getElementById('notifyText');
+    const popupOverlay = document.getElementById('popupOverlay');
+    const openPopupBtn = document.getElementById('openPopupBtn');
+    const closePopupBtn = document.getElementById('closePopupBtn');
+    const acceptBtn = document.getElementById('acceptBtn');
+    const finalStepBtn = document.getElementById('finalStepBtn');
+    const stepBtns = [...document.querySelectorAll('.step-btn[data-step]')];
+    const musicBtns = [
+      document.getElementById('musicBtnHome'),
+      document.getElementById('musicBtnPopup')
+    ];
+
+    let toastTimer;
+    let autoplayNoticeShown = false;
+    let accepted = false;
+
+    function showToast(text, ms = 1900){
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
+    }
+
+    async function attemptAutoplay(showBlockedNotice = false){
+      try{
+        audio.autoplay = true;
+        await audio.play();
+        return true;
+      }catch(err){
+        if(showBlockedNotice && !autoplayNoticeShown){
+          autoplayNoticeShown = true;
+          showToast('Browser blocked autoplay. Tap Play/Pause once.', 2600);
+        }
+        return false;
+      }
+    }
+
+    async function toggleMusic(){
+      if(audio.paused){
+        const ok = await attemptAutoplay(false);
+        if(ok){
+          showToast('Music playing');
+        }
+      }else{
+        audio.pause();
+        showToast('Music paused');
+      }
+    }
+
+    function openPopup(){
+      popupOverlay.classList.add('open');
+      popupOverlay.setAttribute('aria-hidden', 'false');
+      attemptAutoplay(false);
+      showToast('Connecting opened');
+    }
+
+    function closePopup(){
+      popupOverlay.classList.remove('open');
+      popupOverlay.setAttribute('aria-hidden', 'true');
+      showToast('Popup closed');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => notifyCard.classList.add('show'), 500);
+      attemptAutoplay(true);
+    });
+
+    window.addEventListener('load', () => {
+      attemptAutoplay(false);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if(document.visibilityState === 'visible' && audio.paused){
+        attemptAutoplay(false);
+      }
+    });
+
+    ['pointerdown', 'touchstart', 'keydown'].forEach(eventName => {
+      document.addEventListener(eventName, () => {
+        if(audio.paused){
+          attemptAutoplay(false);
+        }
+      }, { once:true, passive:true });
+    });
+
+    musicBtns.forEach(btn => btn.addEventListener('click', toggleMusic));
+
+    acceptBtn.addEventListener('click', () => {
+      if (accepted) return;
+      accepted = true;
+      acceptBtn.textContent = 'Accepted';
+      acceptBtn.disabled = true;
+      acceptBtn.style.opacity = '0.95';
+      acceptBtn.style.cursor = 'default';
+      notifyText.textContent = 'SJ tele request accepted';
+      showToast('Tele request accepted');
+    });
+
+    openPopupBtn.addEventListener('click', openPopup);
+    closePopupBtn.addEventListener('click', closePopup);
+
+    popupOverlay.addEventListener('click', (e) => {
+      if(e.target === popupOverlay){
+        closePopup();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape' && popupOverlay.classList.contains('open')){
+        closePopup();
+      }
+    });
+
+    const stepMessages = [
+      'Deep breath taken',
+      'Eyes closed',
+      'Face imagined',
+      'Soul connection started'
+    ];
+
+    stepBtns.forEach((btn, index) => {
+      btn.addEventListener('click', () => {
+        btn.classList.add('done');
+        showToast(stepMessages[index]);
+      });
+    });
+
+    finalStepBtn.addEventListener('click', () => {
+      finalStepBtn.classList.add('done');
+      showToast('Message sent');
+    });
+  </script>
+</body>
+</html>
